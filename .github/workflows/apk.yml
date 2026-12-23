@@ -29,29 +29,30 @@ jobs:
           npm init -y
           npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
           mkdir www
-          echo '<!doctype html><title>Mandiri Tecno Global</title>' > www/index.html
-          echo '{"appId":"id.my.managementpandita.mtg","appName":"Mandiri Tecno Global","webDir":"www","server":{"url":"https://graha-cahaya-komputindo.my.id/","androidScheme":"https"}}' > capacitor.config.json
+          echo '<!doctype html><title>Graha Cahaya Komputindo</title>' > www/index.html
+          echo '{"appId":"id.my.managementpandita.mtg","appName":"Graha Cahaya Komputindo","webDir":"www","server":{"url":"https://managementpandita.my.id/mandiri-tecno-global/","androidScheme":"https"}}' > capacitor.config.json
           npx cap add android
 
       - name: Ikon dari logo toko
         run: |
           cd app
           pip install pillow
-          curl -sL https://graha-cahaya-komputindo.my.id/ -o site.html
+          curl -sL https://managementpandita.my.id/mandiri-tecno-global/ -o site.html
           mkdir assets
           python3 - <<'PY'
           import re, base64, io
           from PIL import Image
           t = open('site.html', encoding='utf-8').read()
-          m = re.search(r'data:image/jpeg;base64,([A-Za-z0-9+/=]+)', t)
+          m = re.search(r'data-mark="data:image/png;base64,([A-Za-z0-9+/=]+)"', t)
           im = Image.open(io.BytesIO(base64.b64decode(m.group(1)))).convert('RGBA')
           S = 1024
           def canvas(bg, scale):
               c = Image.new('RGBA', (S, S), bg)
               w = int(S * scale)
               h = int(w * im.height / im.width)
-              c.paste(im.resize((w, h), Image.LANCZOS), ((S - w) // 2, (S - h) // 2))
-              return c
+              lay = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+              lay.paste(im.resize((w, h), Image.LANCZOS), ((S - w) // 2, (S - h) // 2))
+              return Image.alpha_composite(c, lay)
           canvas((255, 255, 255, 255), 0.78).save('assets/icon-only.png')
           canvas((255, 255, 255, 0), 0.58).save('assets/icon-foreground.png')
           Image.new('RGBA', (S, S), (255, 255, 255, 255)).save('assets/icon-background.png')
@@ -67,18 +68,18 @@ jobs:
           ./gradlew assembleDebug --no-daemon
 
       - name: Siapkan berkas
-        run: cp app/android/app/build/outputs/apk/debug/app-debug.apk MandiriTecnoGlobal.apk
+        run: cp app/android/app/build/outputs/apk/debug/app-debug.apk GrahaCahayaKomputindo.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: MandiriTecnoGlobal-apk
-          path: MandiriTecnoGlobal.apk
+          name: GrahaCahayaKomputindo-apk
+          path: GrahaCahayaKomputindo.apk
 
       - name: Terbitkan di Releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "apk-${{ github.run_number }}" MandiriTecnoGlobal.apk \
+          gh release create "apk-${{ github.run_number }}" GrahaCahayaKomputindo.apk \
             --repo "${{ github.repository }}" \
-            --title "APK Mandiri Tecno Global #${{ github.run_number }}" \
-            --notes "Unduh MandiriTecnoGlobal.apk lalu pasang di Android."
+            --title "APK Graha Cahaya Komputindo #${{ github.run_number }}" \
+            --notes "Unduh GrahaCahayaKomputindo.apk lalu pasang di Android."
