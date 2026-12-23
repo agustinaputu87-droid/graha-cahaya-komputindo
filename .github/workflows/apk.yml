@@ -30,14 +30,14 @@ jobs:
           npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
           mkdir www
           echo '<!doctype html><title>Graha Cahaya Komputindo</title>' > www/index.html
-          echo '{"appId":"id.my.managementpandita.mtg","appName":"Graha Cahaya Komputindo","webDir":"www","server":{"url":"https://managementpandita.my.id/mandiri-tecno-global/","androidScheme":"https"}}' > capacitor.config.json
+          echo '{"appId":"id.my.managementpandita.mtg","appName":"Graha Cahaya Komputindo","webDir":"www","server":{"url":"https://graha-cahaya-komputindo.my.id/","androidScheme":"https"}}' > capacitor.config.json
           npx cap add android
 
       - name: Ikon dari logo toko
         run: |
           cd app
           pip install pillow
-          curl -sL https://managementpandita.my.id/mandiri-tecno-global/ -o site.html
+          curl -sL https://graha-cahaya-komputindo.my.id/ -o site.html
           mkdir assets
           python3 - <<'PY'
           import re, base64, io
